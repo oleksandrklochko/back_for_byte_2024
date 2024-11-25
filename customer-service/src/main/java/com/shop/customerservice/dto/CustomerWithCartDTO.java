@@ -39,7 +39,7 @@ public class CustomerWithCartDTO {
 
     private LocalDate dateOfBirth;
 
-    private Map<ProductDuplicateDTO, Integer> cart;
+    private Map<Long, ProductDuplicateDTO> cart;
 
     private Boolean newsLetterSubscribe;
 

@@ -15,6 +15,7 @@ import java.math.BigDecimal;
 public class ProductDuplicateDTO {
 
     private Long id;
+    private Integer quantity;
 
     private String description;
     private BigDecimal cost;

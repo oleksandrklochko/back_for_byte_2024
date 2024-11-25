@@ -16,6 +16,6 @@ public class OrderWithProductCartDTO {
 
     private String id;
     private String customerId;
-    private Map<ProductDuplicateDTO, Integer> cart;
+    private Map<Long, ProductDuplicateDTO> cart;
     private BigDecimal cost;
 }

@@ -34,8 +34,8 @@ public class OrderService {
     public Order saveOrder(OrderWithProductCartDTO orderDuplicateDTO) {
         log.info("Received order for saving: {}", orderDuplicateDTO);
         cartWithId = new HashMap<>();
-        for (Map.Entry<ProductDuplicateDTO, Integer> entry : orderDuplicateDTO.getCart().entrySet()) {
-            cartWithId.put(entry.getKey().getId(), entry.getValue());
+        for (Map.Entry<Long, ProductDuplicateDTO> entry : orderDuplicateDTO.getCart().entrySet()) {
+            cartWithId.put(entry.getKey(), entry.getValue().getQuantity());
         }
         Order order = Order.builder()
                 .id(new ObjectId(orderDuplicateDTO.getId()))
@@ -53,8 +53,8 @@ public class OrderService {
     public Order updateOrder(OrderWithProductCartDTO orderDuplicateDTO) {
         log.info("Updating order: {}", orderDuplicateDTO);
         cartWithId = new HashMap<>();
-        for (Map.Entry<ProductDuplicateDTO, Integer> entry : orderDuplicateDTO.getCart().entrySet()) {
-            cartWithId.put(entry.getKey().getId(), entry.getValue());
+        for (Map.Entry<Long, ProductDuplicateDTO> entry : orderDuplicateDTO.getCart().entrySet()) {
+            cartWithId.put(entry.getKey(), entry.getValue().getQuantity());
         }
         Order order = Order.builder()
                 .id(new ObjectId(orderDuplicateDTO.getId()))
@@ -88,9 +88,9 @@ public class OrderService {
             listQuantity.add(entry.getValue());
         }
         List<ProductDuplicateDTO> listProducts = productClient.nameIdentifier(listId);
-        Map<ProductDuplicateDTO, Integer> cartWithProduct = new HashMap<>();
+        Map<Long, ProductDuplicateDTO> cartWithProduct = new HashMap<>();
         for (ProductDuplicateDTO product : listProducts) {
-            cartWithProduct.put(product, listQuantity.remove(0));
+            cartWithProduct.put(product.getId(), listQuantity.remove(0));
         }
 
 
