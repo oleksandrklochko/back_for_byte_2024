@@ -133,14 +133,7 @@ public class StorageService {
     @CacheEvict(value = "storage", key = "#orderDuplicateDTO.id")
     public void reduceQuantityById(OrderWithProductCartDTO orderDuplicateDTO) {
         for (Map.Entry<Long, ProductDuplicateDTO> entry : orderDuplicateDTO.getCart().entrySet()) {
-            entityManager.createNativeQuery("UPDATE storage " +
-                            "SET quantity = quantity - :deletedQuantity " +
-                            "WHERE id = :id")
-                    .setParameter("deletedQuantity", entry.getValue().getQuantity())
-                    .setParameter("id", entry.getKey())
-                    .executeUpdate();
-            entityManager.flush();
-            entityManager.clear();
+            repository.reduceProductQuantityById(entry.getKey(), entry.getValue().getQuantity());
             log.info("Updated storage for product ID: {} by subtracting quantity: {}", entry.getKey(), entry.getValue());
         }
     }

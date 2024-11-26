@@ -15,4 +15,11 @@ public interface StorageRepository extends JpaRepository<Storage, Long> {
             "WHERE id = :addedId",
             nativeQuery = true)
     void raiseProductQuantityById(Long addedId, Integer quantityAdded);
+
+    @Modifying
+    @Query(value = "UPDATE Storage " +
+            "SET quantity = quantity - :quantityreduced " +
+            "WHERE id = :reducedId",
+            nativeQuery = true)
+    void reduceProductQuantityById(Long reducedId, Integer quantityReduced);
 }
