@@ -34,8 +34,8 @@ public class OrderService {
     public Order saveOrder(OrderWithProductCartDTO orderDuplicateDTO) {
         log.info("Received order for saving: {}", orderDuplicateDTO);
         cartWithId = new HashMap<>();
-        for (Map.Entry<Long, ProductDuplicateDTO> entry : orderDuplicateDTO.getCart().entrySet()) {
-            cartWithId.put(entry.getKey(), entry.getValue().getQuantity());
+        for (ProductDuplicateDTO product : orderDuplicateDTO.getCart()) {
+            cartWithId.put(product.getId(), product.getQuantity());
         }
         Order order = Order.builder()
                 .id(new ObjectId(orderDuplicateDTO.getId()))
@@ -53,8 +53,8 @@ public class OrderService {
     public Order updateOrder(OrderWithProductCartDTO orderDuplicateDTO) {
         log.info("Updating order: {}", orderDuplicateDTO);
         cartWithId = new HashMap<>();
-        for (Map.Entry<Long, ProductDuplicateDTO> entry : orderDuplicateDTO.getCart().entrySet()) {
-            cartWithId.put(entry.getKey(), entry.getValue().getQuantity());
+        for (ProductDuplicateDTO product : orderDuplicateDTO.getCart()) {
+            cartWithId.put(product.getId(), product.getQuantity());
         }
         Order order = Order.builder()
                 .id(new ObjectId(orderDuplicateDTO.getId()))
