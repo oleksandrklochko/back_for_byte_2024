@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -30,7 +31,11 @@ public class PurchaseService {
         log.info("Processing purchase for order: {}", orderWithProductCartDTO);
         InventoryStatusDTO inventoryStatusDTO = new InventoryStatusDTO();
 
-        if (storageClient.isOrderInStorage(orderWithProductCartDTO.getCart())) {
+        Map<ProductDuplicateDTO, Integer> cart = new HashMap<>();
+        for (ProductDuplicateDTO product : orderWithProductCartDTO.getCart()) {
+            cart.put(product, product.getQuantity());
+        }
+        if (storageClient.isOrderInStorage(cart)) {
 
             purchaseLogicIfOrderInStorage(orderWithProductCartDTO);
 
@@ -63,8 +68,12 @@ public class PurchaseService {
 
     public Map<ProductDuplicateDTO, Integer> purchaseLogicIfOrderNotInStorage(OrderWithProductCartDTO orderWithProductCartDTO) {
         log.warn("Order is not in storage, finding out of stock products.");
+        Map<ProductDuplicateDTO, Integer> cart = new HashMap<>();
+        for (ProductDuplicateDTO product : orderWithProductCartDTO.getCart()) {
+            cart.put(product, product.getQuantity());
+        }
         Map<ProductDuplicateDTO, Integer> outOfStorage = storageClient.findOutOfStorageProduct(
-                orderWithProductCartDTO.getCart(), orderWithProductCartDTO.getCustomerId());
+                cart, orderWithProductCartDTO.getCustomerId());
         log.info("Out of storage products found: {}", outOfStorage);
         return outOfStorage;
     }
@@ -75,16 +84,10 @@ public class PurchaseService {
         CustomerDTO customerDTO = customerClient.findCustomerEmailAndNameById(customerId);
         List<String> listOfProducts = new ArrayList<>();
 
-        Map<ProductDuplicateDTO, Integer> cart = orderWithProductCartDTO.getCart();
-
-        for (Map.Entry<ProductDuplicateDTO, Integer> entry : cart.entrySet()) {
-            listOfProducts.add(entry.getKey().getName());
-        }
-
         Map<String, Object> data = Map.of(
                 "Cost", orderWithProductCartDTO.getCost(),
                 "ID", orderWithProductCartDTO.getId(),
-                "Products", listOfProducts,
+                "Products", orderWithProductCartDTO.getCart(),
                 "Name", customerDTO.getName()
         );
 

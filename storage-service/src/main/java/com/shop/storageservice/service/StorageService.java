@@ -132,9 +132,9 @@ public class StorageService {
     @KafkaListener(topics = "order-topic", groupId = "${spring.kafka.consumer-groups.order-group.group-id}")
     @CacheEvict(value = "storage", key = "#orderDuplicateDTO.id")
     public void reduceQuantityById(OrderWithProductCartDTO orderDuplicateDTO) {
-        for (Map.Entry<Long, ProductDuplicateDTO> entry : orderDuplicateDTO.getCart().entrySet()) {
-            repository.reduceProductQuantityById(entry.getKey(), entry.getValue().getQuantity());
-            log.info("Updated storage for product ID: {} by subtracting quantity: {}", entry.getKey(), entry.getValue());
+        for (ProductDuplicateDTO product : orderDuplicateDTO.getCart()) {
+            repository.reduceProductQuantityById(product.getId(), product.getQuantity());
+            log.info("Updated storage for product ID: {} by subtracting quantity: {}", product.getId(), product.getQuantity());
         }
     }
 

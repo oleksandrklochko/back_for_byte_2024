@@ -163,10 +163,10 @@ public class ProductService {
                 listQuantity.add(entry.getValue());
             }
             List<ProductDuplicateDTO> listProducts = this.nameIdentifier(listId);
-            Map<Long, ProductDuplicateDTO> cartWithProduct = new HashMap<>();
+            List<ProductDuplicateDTO> cartWithProduct = new ArrayList<>();
             for (ProductDuplicateDTO product : listProducts) {
                 product.setQuantity(listQuantity.remove(0));
-                cartWithProduct.put(product.getId(), product);
+                cartWithProduct.add(product);
             }
             OrderWithProductCartDTO orderWithProductCartDTO = OrderWithProductCartDTO.builder()
                     .customerId(orderDuplicateDTO.getCustomerId())

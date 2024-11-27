@@ -58,6 +58,7 @@ class StorageServiceTest {
                 .producer("Test Producer")
                 .category("Test Category")
                 .feedBack(new BigDecimal("4.5"))
+                .quantity(1)
                 .build();
 
 
@@ -209,8 +210,8 @@ class StorageServiceTest {
     void reduceQuantityById() {
 //        given
         OrderWithProductCartDTO orderDuplicateDTO = new OrderWithProductCartDTO();
-        Map<ProductDuplicateDTO, Integer> cart = new HashMap<>();
-        cart.put(productDuplicateDTO, 1);
+        List<ProductDuplicateDTO> cart = new ArrayList<>();
+        cart.add(productDuplicateDTO);
         ProductDuplicateDTO productDuplicateDTO2 = ProductDuplicateDTO.builder()
                 .id(2L)
                 .name("Test Product2")
@@ -220,7 +221,7 @@ class StorageServiceTest {
                 .category("Test Category2")
                 .feedBack(new BigDecimal("4.5"))
                 .build();
-        cart.put(productDuplicateDTO2, 2);
+        cart.add(productDuplicateDTO2);
         orderDuplicateDTO.setCart(cart);
 
         Query queryMock = mock(Query.class);

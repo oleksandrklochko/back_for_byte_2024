@@ -13,13 +13,15 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.kafka.core.KafkaTemplate;
 
 import java.math.BigDecimal;
-import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+
 
 @ExtendWith(MockitoExtension.class)
 class PurchaseServiceTest {
@@ -41,7 +43,7 @@ class PurchaseServiceTest {
     private PurchaseService purchaseService;
 
     private OrderWithProductCartDTO orderWithProductCartDTO;
-    private Map<ProductDuplicateDTO, Integer> cart;
+    private List<ProductDuplicateDTO> cart;
 
     @BeforeEach
     void setUp() {
@@ -54,10 +56,11 @@ class PurchaseServiceTest {
                 .producer("TestProducer")
                 .category("Electronics")
                 .feedBack(BigDecimal.valueOf(4.5))
+                .quantity(1)
                 .build();
 
-        cart = new HashMap<>();
-        cart.put(product, 1);
+        cart = new ArrayList<>();
+        cart.add(product);
 
         orderWithProductCartDTO = OrderWithProductCartDTO.builder()
                 .id("1L")
@@ -97,14 +100,14 @@ class PurchaseServiceTest {
                         .feedBack(BigDecimal.valueOf(4.2))
                         .build(), 2
         );
-        when(storageClient.findOutOfStorageProduct(cart, orderWithProductCartDTO.getCustomerId())).thenReturn(outOfStockProducts);
+        when(storageClient.findOutOfStorageProduct(any(), orderWithProductCartDTO.getCustomerId())).thenReturn(outOfStockProducts);
 
 //        when
         InventoryStatusDTO result = purchaseService.purchase(orderWithProductCartDTO);
 
 //        then
         assertFalse(result.getIsOrderInStorage());
-        verify(storageClient, times(1)).findOutOfStorageProduct(cart, orderWithProductCartDTO.getCustomerId());
+        verify(storageClient, times(1)).findOutOfStorageProduct(any(), orderWithProductCartDTO.getCustomerId());
     }
 
     @Test
@@ -137,13 +140,13 @@ class PurchaseServiceTest {
                         .feedBack(BigDecimal.valueOf(4.2))
                         .build(), 2
         );
-        when(storageClient.findOutOfStorageProduct(cart, orderWithProductCartDTO.getCustomerId())).thenReturn(outOfStockProducts);
+        when(storageClient.findOutOfStorageProduct(any(), orderWithProductCartDTO.getCustomerId())).thenReturn(outOfStockProducts);
 
 //        when
         Map<ProductDuplicateDTO, Integer> result = purchaseService.purchaseLogicIfOrderNotInStorage(orderWithProductCartDTO);
 
 //        then
-        verify(storageClient, times(1)).findOutOfStorageProduct(cart, orderWithProductCartDTO.getCustomerId());
+        verify(storageClient, times(1)).findOutOfStorageProduct(any(), orderWithProductCartDTO.getCustomerId());
         assertTrue(result.containsKey(ProductDuplicateDTO.builder()
                 .id(2L)
                 .description("Out of stock product")
